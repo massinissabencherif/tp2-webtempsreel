@@ -1,13 +1,67 @@
-const socket = io(SERVER_URL);
+let socket = null;
+let rooms = [];
+let currentRoom = null;
 
-socket.on("connect", () => {
-  $("#status").textContent = "Connecté";
-});
+function renderRooms() {
+  const buttons = rooms.map((room) => {
+    const button = el("button", room, room === currentRoom ? "active" : "");
+    button.onclick = () => joinRoom(room);
+    return button;
+  });
+  $("#rooms").replaceChildren(...buttons);
+  $("#leave").disabled = currentRoom === null;
+  $("#room-name").textContent = currentRoom ? `· ${currentRoom}` : "";
+  if (!currentRoom) renderMembers([]);
+}
 
-socket.on("disconnect", () => {
-  $("#status").textContent = "Déconnecté";
-});
+function renderMembers(pseudos) {
+  $("#members").replaceChildren(...pseudos.map((pseudo) => el("li", pseudo)));
+  $("#members-empty").classList.toggle("hidden", currentRoom !== null);
+}
 
-socket.on("rooms", (rooms) => {
-  $("#rooms").replaceChildren(...rooms.map((room) => el("button", room)));
-});
+function joinRoom(room) {
+  socket.emit("room:join", room, (res) => {
+    showFeedback($("#room-feedback"), res, `Vous êtes dans ${room}`);
+    if (!res.ok) return;
+    currentRoom = room;
+    renderRooms();
+  });
+}
+
+$("#leave").onclick = () => {
+  socket.emit("room:leave", (res) => {
+    showFeedback($("#room-feedback"), res, "Vous avez quitté la salle");
+    currentRoom = null;
+    renderRooms();
+  });
+};
+
+$("#login-form").onsubmit = (event) => {
+  event.preventDefault();
+  if (socket) socket.disconnect();
+  const pseudo = $("#pseudo").value;
+  socket = io(SERVER_URL, { auth: { pseudo } });
+
+  socket.on("connect_error", (err) => {
+    showFeedback($("#login-feedback"), { ok: false, error: err.message });
+    socket.disconnect();
+  });
+
+  socket.on("connect", () => {
+    $("#login").classList.add("hidden");
+    $("#app").classList.remove("hidden");
+    $("#status").textContent = `Connecté : ${pseudo.trim()}`;
+    if (currentRoom) joinRoom(currentRoom);
+  });
+
+  socket.on("disconnect", () => {
+    $("#status").textContent = "Déconnecté";
+  });
+
+  socket.on("rooms", (list) => {
+    rooms = list;
+    renderRooms();
+  });
+
+  socket.on("room:members", renderMembers);
+};

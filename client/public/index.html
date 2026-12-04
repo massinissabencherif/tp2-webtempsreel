@@ -12,10 +12,31 @@
     <span id="status" class="muted">Déconnecté</span>
   </header>
   <main>
-    <section>
-      <h2>Salles</h2>
-      <div id="rooms" class="row"></div>
+    <section id="login">
+      <h2>Connexion</h2>
+      <form id="login-form">
+        <input id="pseudo" placeholder="Votre pseudo" autocomplete="off">
+        <button class="primary">Se connecter</button>
+      </form>
+      <p id="login-feedback" class="feedback"></p>
     </section>
+
+    <div id="app" class="hidden">
+      <section>
+        <h2>Salles</h2>
+        <div class="row">
+          <div id="rooms" class="row"></div>
+          <button id="leave" disabled>Quitter la salle</button>
+        </div>
+        <p id="room-feedback" class="feedback"></p>
+      </section>
+
+      <section>
+        <h2>Présents <span id="room-name" class="muted"></span></h2>
+        <ul id="members"></ul>
+        <p id="members-empty" class="muted">Rejoignez une salle pour voir ses présents.</p>
+      </section>
+    </div>
   </main>
   <script src="/vendor/socket.io.min.js"></script>
   <script src="/common.js"></script>
