@@ -127,6 +127,11 @@ ul {
   color: var(--error);
 }
 
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
 .hidden {
   display: none;
 }

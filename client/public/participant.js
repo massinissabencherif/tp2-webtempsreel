@@ -2,6 +2,7 @@ let socket = null;
 let rooms = [];
 let currentRoom = null;
 let currentPoll = null;
+let myVote = null;
 
 function renderPoll() {
   const container = $("#poll");
@@ -13,8 +14,28 @@ function renderPoll() {
   container.replaceChildren(
     el("p", poll.open ? "Sondage ouvert" : "Sondage clos : résultats finaux", "status"),
     el("p", poll.question),
-    renderResults(poll.choices, results),
   );
+  if (poll.open) {
+    const buttons = poll.choices.map((choice) => {
+      const button = el("button", choice, choice === myVote ? "active" : "");
+      button.disabled = myVote !== null;
+      button.onclick = () => vote(poll.id, choice);
+      return button;
+    });
+    container.append(el("div", undefined, "row"));
+    container.lastChild.append(...buttons);
+  }
+  if (myVote) container.append(el("p", `Votre vote : ${myVote}`, "muted"));
+  container.append(renderResults(poll.choices, results));
+}
+
+function vote(pollId, choice) {
+  socket.emit("vote", { pollId, choice }, (res) => {
+    showFeedback($("#vote-feedback"), res, "Vote enregistré");
+    if (!res.ok) return;
+    myVote = choice;
+    renderPoll();
+  });
 }
 
 function renderRooms() {
@@ -80,8 +101,19 @@ $("#login-form").onsubmit = (event) => {
 
   socket.on("room:members", renderMembers);
 
-  socket.on("poll", (view) => {
+  socket.on("poll", (view, voted) => {
+    if (!view || currentPoll?.poll.id !== view.poll.id) {
+      myVote = null;
+      $("#vote-feedback").textContent = "";
+    }
+    if (voted) myVote = voted;
     currentPoll = view;
+    renderPoll();
+  });
+
+  socket.on("poll:results", ({ pollId, results }) => {
+    if (currentPoll?.poll.id !== pollId) return;
+    currentPoll.results = results;
     renderPoll();
   });
 };

@@ -1,4 +1,4 @@
-import type { Participant, Poll, PollInput, PollView, Results, RoomOverview, Vote } from "./types.js";
+import type { Participant, Poll, PollInput, PollView, Results, RoomOverview, Vote, VoteInput } from "./types.js";
 
 export const ROOMS = ["Amphi A", "Amphi B", "Amphi C"];
 
@@ -68,4 +68,22 @@ export function overview(): RoomOverview[] {
     const poll = lastPollOf(room) ?? null;
     return { room, members: membersOf(room), poll, results: poll ? resultsOf(poll) : null };
   });
+}
+
+export function voteOf(pollId: number, pseudo: string): string | null {
+  return votes.find((v) => v.pollId === pollId && v.pseudo === pseudo)?.choice ?? null;
+}
+
+export function castVote(participant: Participant, input: VoteInput): Poll | string {
+  const poll = polls.find((p) => p.id === input?.pollId);
+  const choice = typeof input?.choice === "string" ? input.choice : "";
+
+  if (!poll) return "Sondage introuvable";
+  if (!poll.open) return "Le sondage est clos";
+  if (participant.room !== poll.room) return "Vous n'êtes pas dans la salle de ce sondage";
+  if (!poll.choices.includes(choice)) return "Choix inconnu";
+  if (voteOf(poll.id, participant.pseudo)) return "Vous avez déjà voté pour ce sondage";
+
+  votes.push({ pollId: poll.id, pseudo: participant.pseudo, choice });
+  return poll;
 }

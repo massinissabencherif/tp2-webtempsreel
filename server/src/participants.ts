@@ -1,5 +1,5 @@
 import { notifyAdmins } from "./admin.js";
-import { ROOMS, isPseudoTaken, lastPollOf, membersOf, participants, pollView } from "./state.js";
+import { ROOMS, castVote, isPseudoTaken, lastPollOf, membersOf, participants, pollView, resultsOf, voteOf } from "./state.js";
 import type { AppServer, AppSocket, Participant } from "./types.js";
 
 export function registerParticipants(io: AppServer) {
@@ -42,7 +42,15 @@ export function registerParticipants(io: AppServer) {
       socket.join(room);
       sendMembers(room);
       const poll = lastPollOf(room);
-      socket.emit("poll", poll ? pollView(poll) : null);
+      socket.emit("poll", poll ? pollView(poll) : null, poll ? voteOf(poll.id, participant.pseudo) : null);
+      ack({ ok: true });
+    });
+
+    socket.on("vote", (input, ack) => {
+      const result = castVote(participant, input);
+      if (typeof result === "string") return ack({ ok: false, error: result });
+      io.to(result.room).emit("poll:results", { pollId: result.id, results: resultsOf(result) });
+      notifyAdmins(io);
       ack({ ok: true });
     });
 

@@ -35,6 +35,11 @@ export type PollInput = {
   choices: string[];
 };
 
+export type VoteInput = {
+  pollId: number;
+  choice: string;
+};
+
 export type RoomOverview = {
   room: string;
   members: string[];
@@ -47,12 +52,14 @@ export type ClientToServerEvents = {
   "room:leave": (ack: AckFn) => void;
   "poll:open": (input: PollInput, ack: AckFn) => void;
   "poll:close": (room: string, ack: AckFn) => void;
+  vote: (input: VoteInput, ack: AckFn) => void;
 };
 
 export type ServerToClientEvents = {
   rooms: (rooms: string[]) => void;
   "room:members": (pseudos: string[]) => void;
-  poll: (view: PollView | null) => void;
+  poll: (view: PollView | null, voted?: string | null) => void;
+  "poll:results": (update: { pollId: number; results: Results }) => void;
   "admin:overview": (rooms: RoomOverview[]) => void;
 };
 
