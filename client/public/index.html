@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sondages en direct</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Sondages en direct</h1>
+    <span id="status" class="muted">Déconnecté</span>
+  </header>
+  <main>
+    <section>
+      <h2>Salles</h2>
+      <div id="rooms" class="row"></div>
+    </section>
+  </main>
+  <script src="/vendor/socket.io.min.js"></script>
+  <script src="/common.js"></script>
+  <script src="/participant.js"></script>
+</body>
+</html>

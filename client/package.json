@@ -1,0 +1,12 @@
+{
+  "name": "tp2-client",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "socket.io-client": "^4.8.4"
+  },
+  "private": true,
+  "type": "module"
+}
