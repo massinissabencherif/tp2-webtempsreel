@@ -3,7 +3,7 @@ let socket = null;
 function renderRoom(info) {
   const card = el("section");
   card.append(el("h2", info.room));
-  card.append(el("p", `${info.members.length} présent(s)`, "muted"));
+  card.append(el("p", `${info.members.length} présent(s) · ${info.voters} vote(s)`, "muted"));
   card.append(el("ul"));
   card.lastChild.append(...info.members.map((pseudo) => el("li", pseudo)));
 
@@ -32,7 +32,27 @@ function renderOverview(rooms) {
   select.replaceChildren(...rooms.map((info) => el("option", info.room)));
   if (selected) select.value = selected;
   $("#overview").replaceChildren(...rooms.map(renderRoom));
+
+  const to = $("#message-to");
+  const target = to.value;
+  const options = rooms.flatMap((info) =>
+    info.members.map((pseudo) => {
+      const option = el("option", `${pseudo} (${info.room})`);
+      option.value = pseudo;
+      return option;
+    }),
+  );
+  to.replaceChildren(...options);
+  if (options.some((option) => option.value === target)) to.value = target;
 }
+
+$("#message-send").onclick = () => {
+  const pseudo = $("#message-to").value;
+  socket.emit("message:send", { pseudo, text: $("#message-text").value }, (res) => {
+    showFeedback($("#message-feedback"), res, `Message envoyé à ${pseudo}`);
+    if (res.ok) $("#message-text").value = "";
+  });
+};
 
 $("#poll-open").onclick = () => {
   const room = $("#poll-room").value;

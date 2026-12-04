@@ -111,6 +111,10 @@ $("#login-form").onsubmit = (event) => {
     renderPoll();
   });
 
+  socket.on("message", ({ text }) => {
+    $("#messages").prepend(el("li", `${new Date().toLocaleTimeString("fr-FR")} : ${text}`));
+  });
+
   socket.on("poll:results", ({ pollId, results }) => {
     if (currentPoll?.poll.id !== pollId) return;
     currentPoll.results = results;

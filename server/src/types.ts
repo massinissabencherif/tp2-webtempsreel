@@ -40,9 +40,15 @@ export type VoteInput = {
   choice: string;
 };
 
+export type MessageInput = {
+  pseudo: string;
+  text: string;
+};
+
 export type RoomOverview = {
   room: string;
   members: string[];
+  voters: number;
   poll: Poll | null;
   results: Results | null;
 };
@@ -53,6 +59,7 @@ export type ClientToServerEvents = {
   "poll:open": (input: PollInput, ack: AckFn) => void;
   "poll:close": (room: string, ack: AckFn) => void;
   vote: (input: VoteInput, ack: AckFn) => void;
+  "message:send": (input: MessageInput, ack: AckFn) => void;
 };
 
 export type ServerToClientEvents = {
@@ -61,6 +68,7 @@ export type ServerToClientEvents = {
   poll: (view: PollView | null, voted?: string | null) => void;
   "poll:results": (update: { pollId: number; results: Results }) => void;
   "admin:overview": (rooms: RoomOverview[]) => void;
+  message: (message: { text: string }) => void;
 };
 
 export type SocketData = {

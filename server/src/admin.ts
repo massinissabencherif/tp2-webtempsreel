@@ -1,4 +1,4 @@
-import { closePoll, createPoll, overview, pollView } from "./state.js";
+import { closePoll, createPoll, overview, pollView, socketIdOf } from "./state.js";
 import type { AppServer } from "./types.js";
 
 export function notifyAdmins(io: AppServer) {
@@ -31,6 +31,16 @@ export function registerAdmin(io: AppServer) {
       if (!poll) return ack({ ok: false, error: "Aucun sondage ouvert dans cette salle" });
       io.to(room).emit("poll", pollView(poll));
       notifyAdmins(io);
+      ack({ ok: true });
+    });
+
+    socket.on("message:send", (input, ack) => {
+      const pseudo = typeof input?.pseudo === "string" ? input.pseudo : "";
+      const text = typeof input?.text === "string" ? input.text.trim() : "";
+      const socketId = socketIdOf(pseudo);
+      if (!socketId) return ack({ ok: false, error: "Ce participant n'est présent dans aucune salle" });
+      if (!text) return ack({ ok: false, error: "Le message est vide" });
+      io.to(socketId).emit("message", { text });
       ack({ ok: true });
     });
   });

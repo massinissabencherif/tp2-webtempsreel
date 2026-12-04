@@ -66,7 +66,8 @@ export function closePoll(room: string): Poll | undefined {
 export function overview(): RoomOverview[] {
   return ROOMS.map((room) => {
     const poll = lastPollOf(room) ?? null;
-    return { room, members: membersOf(room), poll, results: poll ? resultsOf(poll) : null };
+    const voters = poll ? votes.filter((v) => v.pollId === poll.id).length : 0;
+    return { room, members: membersOf(room), voters, poll, results: poll ? resultsOf(poll) : null };
   });
 }
 
@@ -86,4 +87,11 @@ export function castVote(participant: Participant, input: VoteInput): Poll | str
 
   votes.push({ pollId: poll.id, pseudo: participant.pseudo, choice });
   return poll;
+}
+
+export function socketIdOf(pseudo: string): string | undefined {
+  for (const [socketId, participant] of participants) {
+    if (participant.pseudo === pseudo && participant.room !== null) return socketId;
+  }
+  return undefined;
 }
