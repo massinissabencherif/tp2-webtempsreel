@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { Server } from "socket.io";
+import { registerAdmin } from "./admin.js";
 import { registerParticipants } from "./participants.js";
 import type { AppServer } from "./types.js";
 
@@ -20,3 +21,4 @@ const io: AppServer = new Server(server, {
 });
 
 registerParticipants(io);
+registerAdmin(io);

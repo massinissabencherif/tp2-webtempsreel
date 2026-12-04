@@ -22,14 +22,38 @@ export type Vote = {
 export type Ack = { ok: true } | { ok: false; error: string };
 export type AckFn = (res: Ack) => void;
 
+export type Results = Record<string, number>;
+
+export type PollView = {
+  poll: Poll;
+  results: Results;
+};
+
+export type PollInput = {
+  room: string;
+  question: string;
+  choices: string[];
+};
+
+export type RoomOverview = {
+  room: string;
+  members: string[];
+  poll: Poll | null;
+  results: Results | null;
+};
+
 export type ClientToServerEvents = {
   "room:join": (room: string, ack: AckFn) => void;
   "room:leave": (ack: AckFn) => void;
+  "poll:open": (input: PollInput, ack: AckFn) => void;
+  "poll:close": (room: string, ack: AckFn) => void;
 };
 
 export type ServerToClientEvents = {
   rooms: (rooms: string[]) => void;
   "room:members": (pseudos: string[]) => void;
+  poll: (view: PollView | null) => void;
+  "admin:overview": (rooms: RoomOverview[]) => void;
 };
 
 export type SocketData = {

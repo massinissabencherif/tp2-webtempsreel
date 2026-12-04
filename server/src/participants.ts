@@ -1,9 +1,11 @@
-import { ROOMS, isPseudoTaken, membersOf, participants } from "./state.js";
+import { notifyAdmins } from "./admin.js";
+import { ROOMS, isPseudoTaken, lastPollOf, membersOf, participants, pollView } from "./state.js";
 import type { AppServer, AppSocket, Participant } from "./types.js";
 
 export function registerParticipants(io: AppServer) {
   const sendMembers = (room: string) => {
     io.to(room).emit("room:members", membersOf(room));
+    notifyAdmins(io);
   };
 
   const leaveRoom = (socket: AppSocket, participant: Participant) => {
@@ -11,6 +13,7 @@ export function registerParticipants(io: AppServer) {
     if (!room) return;
     socket.leave(room);
     participant.room = null;
+    socket.emit("poll", null);
     sendMembers(room);
   };
 
@@ -38,6 +41,8 @@ export function registerParticipants(io: AppServer) {
       participant.room = room;
       socket.join(room);
       sendMembers(room);
+      const poll = lastPollOf(room);
+      socket.emit("poll", poll ? pollView(poll) : null);
       ack({ ok: true });
     });
 

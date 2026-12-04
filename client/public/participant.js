@@ -1,6 +1,21 @@
 let socket = null;
 let rooms = [];
 let currentRoom = null;
+let currentPoll = null;
+
+function renderPoll() {
+  const container = $("#poll");
+  if (!currentPoll) {
+    container.replaceChildren(el("p", "Aucun sondage dans cette salle.", "muted"));
+    return;
+  }
+  const { poll, results } = currentPoll;
+  container.replaceChildren(
+    el("p", poll.open ? "Sondage ouvert" : "Sondage clos : résultats finaux", "status"),
+    el("p", poll.question),
+    renderResults(poll.choices, results),
+  );
+}
 
 function renderRooms() {
   const buttons = rooms.map((room) => {
@@ -64,4 +79,9 @@ $("#login-form").onsubmit = (event) => {
   });
 
   socket.on("room:members", renderMembers);
+
+  socket.on("poll", (view) => {
+    currentPoll = view;
+    renderPoll();
+  });
 };
