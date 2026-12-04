@@ -47,12 +47,12 @@ function renderRooms() {
   $("#rooms").replaceChildren(...buttons);
   $("#leave").disabled = currentRoom === null;
   $("#room-name").textContent = currentRoom ? `· ${currentRoom}` : "";
+  $("#members-empty").classList.toggle("hidden", currentRoom !== null);
   if (!currentRoom) renderMembers([]);
 }
 
 function renderMembers(pseudos) {
   $("#members").replaceChildren(...pseudos.map((pseudo) => el("li", pseudo)));
-  $("#members-empty").classList.toggle("hidden", currentRoom !== null);
 }
 
 function joinRoom(room) {
